@@ -14,11 +14,14 @@ export function Header() {
   return (
     <header className="header">
       <div className="wrap header-row">
-        <Link href="/" className="brand">{SITE.name}</Link>
-        <form action="/recipes" role="search" className="header-search">
+        <Link href="/" className="brand">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt={SITE.name} width={720} height={234} />
+        </Link>
+        {path === "/" ? <span className="header-gap" /> : <form action="/recipes" role="search" className="header-search">
           <input type="search" name="q" placeholder="Search recipes or ingredients" aria-label="Search recipes" />
           <button type="submit">Search</button>
-        </form>
+        </form>}
         <Link href="/account" className="account-link">{user ? "Account" : "Sign in"}</Link>
       </div>
       <nav className="wrap nav" aria-label="Main">

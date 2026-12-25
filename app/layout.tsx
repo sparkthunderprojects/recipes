@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   // Kept out of search engines until the owner switches it on.
   robots: process.env.SITE_INDEXING === "true" ? { index: true, follow: true } : { index: false, follow: false },
 };
-export const viewport: Viewport = { themeColor: "#1d3fa8" };
+export const viewport: Viewport = { themeColor: "#02234c" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

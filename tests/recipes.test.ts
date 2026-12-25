@@ -4,6 +4,7 @@ import { detectAllergens, detectDiet, parseIngredient, splitIngredientString, to
 import { formatNumber, showIngredient, showStep, stepParts } from "../lib/amounts.ts";
 import { shoppingList } from "../lib/shopping.ts";
 import { mergeKitchens, EMPTY } from "../lib/kitchen.ts";
+import { understand } from "../lib/smartSearch.ts";
 
 test("splits joined ingredient text without breaking prep notes", () => {
   assert.deepEqual(
@@ -57,4 +58,16 @@ test("never asks you to buy part of an egg", () => {
 test("merging keeps both sides", () => {
   const m = mergeKitchens({ ...EMPTY, saved: ["a"] }, { ...EMPTY, saved: ["b"] });
   assert.deepEqual(m.saved, ["b", "a"]);
+});
+
+test("reads a search phrase into filters", () => {
+  const a = understand("vegan dinner under 30 minutes");
+  assert.deepEqual([a.diet, a.maxMinutes, a.q], ["vegan", 30, undefined]);
+  const b = understand("quick fish with lemon");
+  assert.deepEqual([b.category, b.maxMinutes, b.q], ["Seafood", 30, "lemon"]);
+  const c = understand("nut-free dessert with no eggs in an hour");
+  assert.deepEqual([c.freeFrom.sort(), c.category, c.maxMinutes, c.q], [["egg", "peanuts", "tree nuts"], "Desserts", 60, undefined]);
+  const d = understand("chicken curry without onions");
+  assert.deepEqual([d.q, d.without], ["chicken curry", ["onion"]]);
+  assert.equal(understand("no fish").category, undefined);
 });
