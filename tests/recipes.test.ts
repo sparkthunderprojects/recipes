@@ -1,0 +1,60 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { detectAllergens, detectDiet, parseIngredient, splitIngredientString, toNumber } from "../lib/ingredients.ts";
+import { formatNumber, showIngredient, showStep, stepParts } from "../lib/amounts.ts";
+import { shoppingList } from "../lib/shopping.ts";
+import { mergeKitchens, EMPTY } from "../lib/kitchen.ts";
+
+test("splits joined ingredient text without breaking prep notes", () => {
+  assert.deepEqual(
+    splitIngredientString("2 pounds apples, peeled, cored and sliced, ½ cup sugar, salt to taste, 1 teaspoon salt, or to taste"),
+    ["2 pounds apples, peeled, cored and sliced", "½ cup sugar", "salt to taste", "1 teaspoon salt, or to taste"],
+  );
+});
+
+test("reads amounts, units and pack sizes", () => {
+  assert.equal(toNumber("1 ½"), 1.5);
+  const can = parseIngredient("1 (14 ounce) can coconut milk");
+  assert.deepEqual([can.qty, can.unit, can.item, can.key], [1, "can", "(14 ounce) coconut milk", "coconut milk"]);
+});
+
+test("scales and converts", () => {
+  const flour = parseIngredient("1 ½ cups all-purpose flour");
+  assert.deepEqual(showIngredient(flour, 2), { amount: "3 cups", text: "all-purpose flour" });
+  assert.equal(showIngredient(flour, 1, "metric").amount, "190 g");
+  assert.equal(showIngredient(parseIngredient("1 egg"), 3).text, "eggs");
+  assert.equal(formatNumber(2 / 3), "⅔");
+  assert.equal(showStep("Heat to 350 degrees F (175 degrees C).", "metric"), "Heat to 175°C.");
+  assert.equal(showStep("Heat oven to 400 degrees.", "metric"), "Heat oven to 205°C.");
+});
+
+test("finds timers", () => {
+  const parts = stepParts("Bake 25 to 30 minutes, then rest 1 hour.");
+  assert.deepEqual(parts.filter((p) => typeof p !== "string").map((p) => (p as { seconds: number }).seconds), [1500, 3600]);
+});
+
+test("does not mistake plant foods for dairy, or cheese for vegan", () => {
+  const plant = ["1 cup coconut milk", "2 tablespoons peanut butter"].map(parseIngredient);
+  assert.ok(!detectAllergens(plant).includes("dairy"));
+  assert.deepEqual(detectDiet(plant, "Sauce"), ["vegetarian", "vegan"]);
+  assert.deepEqual(detectDiet([parseIngredient("2 ounces gorgonzola")], "Salad"), ["vegetarian"]);
+  assert.deepEqual(detectDiet([parseIngredient("2 cups chicken broth")], "Soup"), []);
+});
+
+test("adds up a shopping list across recipes", () => {
+  const list = shoppingList([
+    { slug: "a", title: "A", factor: 1, ingredients: [parseIngredient("2 tablespoons butter")] },
+    { slug: "b", title: "B", factor: 2, ingredients: [parseIngredient("1 cup butter")] },
+  ]);
+  assert.deepEqual(list[0][1][0].amounts, ["2 ⅛ cups"]);
+});
+
+test("never asks you to buy part of an egg", () => {
+  const [[, [egg]]] = shoppingList([{ slug: "a", title: "A", factor: 1.125, ingredients: [parseIngredient("1 egg white")] }]);
+  assert.deepEqual(egg.amounts, ["2"]);
+});
+
+test("merging keeps both sides", () => {
+  const m = mergeKitchens({ ...EMPTY, saved: ["a"] }, { ...EMPTY, saved: ["b"] });
+  assert.deepEqual(m.saved, ["b", "a"]);
+});

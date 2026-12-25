@@ -1,0 +1,76 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Grid } from "@/components/RecipeCard";
+import { RecipeView } from "@/components/RecipeView";
+import { Reviews } from "@/components/Reviews";
+import { SHOW_IMPORTED_PHOTOS, SITE } from "@/lib/config";
+import { getRecipe, searchRecipes } from "@/lib/data";
+import type { Recipe } from "@/lib/types";
+
+export const revalidate = 300;
+export const generateStaticParams = () => [];
+type Props = { params: Promise<{ slug: string }> };
+
+function summary(r: Recipe) {
+  const main = r.ingredient_keys.filter((k) => !["salt", "water", "black pepper"].includes(k)).slice(0, 4).join(", ");
+  return `${r.title}: ${main}. Serves ${r.servings}${r.total_minutes ? `, ready in ${r.total_minutes} minutes` : ""}.`;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const r = await getRecipe((await params).slug);
+  if (!r) return { title: "Recipe not found" };
+  return {
+    title: r.title,
+    description: summary(r),
+    alternates: { canonical: `/recipes/${r.slug}` },
+    openGraph: { title: r.title, description: summary(r), images: SHOW_IMPORTED_PHOTOS && r.image_url ? [r.image_url] : [] },
+  };
+}
+
+const iso = (m: number | null) => (m ? `PT${m}M` : undefined);
+
+function jsonLd(r: Recipe) {
+  return {
+    "@context": "https://schema.org", "@type": "Recipe",
+    name: r.title, description: summary(r), url: `${SITE.url}/recipes/${r.slug}`,
+    image: SHOW_IMPORTED_PHOTOS && r.image_url ? [r.image_url] : undefined,
+    author: { "@type": r.author_name ? "Person" : "Organization", name: r.author_name ?? r.source_name ?? SITE.name },
+    recipeCategory: r.category, recipeYield: r.yield_text ?? `${r.servings} servings`,
+    prepTime: iso(r.prep_minutes), cookTime: iso(r.cook_minutes), totalTime: iso(r.total_minutes),
+    recipeIngredient: r.ingredients.map((i) => i.raw),
+    recipeInstructions: r.steps.map((text) => ({ "@type": "HowToStep", text })),
+    nutrition: r.calories ? { "@type": "NutritionInformation", calories: `${r.calories} calories` } : undefined,
+    // Only ratings left on this site are claimed to search engines.
+    aggregateRating: r.review_count ? { "@type": "AggregateRating", ratingValue: r.avg_rating, reviewCount: r.review_count } : undefined,
+  };
+}
+
+export default async function RecipePage({ params }: Props) {
+  const r = await getRecipe((await params).slug);
+  if (!r) notFound();
+  const similar = (await searchRecipes({ q: r.subcategory ?? undefined, category: r.category, limit: 5 })).recipes
+    .filter((x) => x.id !== r.id).slice(0, 4);
+  return (
+    <article>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(r)).replace(/</g, "\\u003c") }} />
+      <RecipeView key={r.slug} recipe={r} />
+      <section className="nutrition" aria-labelledby="nut">
+        <h2 id="nut">Nutrition per serving</h2>
+        {r.nutrition.length ? (
+          <>
+            <p className="kcal"><b>{r.calories}</b> calories, estimated</p>
+            <ul>{r.nutrition.map((n) => <li key={n.name}><span>{n.name}</span><b>{n.amount}{n.unit}</b></li>)}</ul>
+          </>
+        ) : <p className="hint">No nutrition figures for this one.</p>}
+        <p className="hint">
+          {r.allergens.length ? `Contains, as far as we can tell: ${r.allergens.join(", ")}. ` : "No common allergens detected. "}
+          This is read from the ingredient text, so check your packets.
+        </p>
+      </section>
+      <Reviews recipeId={r.id} />
+      {similar.length > 0 && <section><h2>Cook next</h2><Grid recipes={similar} /></section>}
+      {r.source_url && <p className="hint source">Recipe from <a className="link" href={r.source_url} rel="nofollow noopener" target="_blank">{r.source_name}</a>.</p>}
+      {r.author_name && <p className="hint source">Shared by {r.author_name}.</p>}
+    </article>
+  );
+}
