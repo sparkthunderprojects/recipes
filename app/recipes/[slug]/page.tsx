@@ -61,6 +61,7 @@ export default async function RecipePage({ params }: Props) {
           <>
             <p className="kcal"><b>{r.calories}</b> calories, estimated</p>
             <ul>{r.nutrition.map((n) => <li key={n.name}><span>{n.name}</span><b>{n.amount}{n.unit}</b></li>)}</ul>
+            <p className="hint">Worked out from the ingredients using McCance and Widdowson’s food composition tables, which contain public sector information licensed under the <a className="link" href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. Optional extras and salt added to taste are not counted.</p>
           </>
         ) : <p className="hint">No nutrition figures for this one.</p>}
         <p className="hint">
