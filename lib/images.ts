@@ -7,6 +7,6 @@ export type Bucket = {
   put(key: string, value: ArrayBuffer, options: { httpMetadata: { contentType: string } }): Promise<unknown>;
   delete(key: string): Promise<void>;
 };
-type Env = { RECIPE_IMAGES: Bucket; ASSETS: { fetch(url: URL): Promise<Response> } };
+type Env = { RECIPE_IMAGES: Bucket };
 
 export const imageEnv = () => getCloudflareContext().env as unknown as Env;
