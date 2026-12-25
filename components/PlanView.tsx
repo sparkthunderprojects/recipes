@@ -2,10 +2,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { DEFAULT_PREFS, type Meal, type PlanPrefs } from "@/lib/kitchen";
-import { DINNER_COURSES, ingredientCounts, planWeek, removeDinner, shopFactors, swapDinner, type PlanRecipe } from "@/lib/planner";
+import { ingredientCounts, planWeek, removeDinner, shopFactors, swapDinner, type PlanRecipe } from "@/lib/planner";
 import { db } from "@/lib/supabase";
 import type { Recipe } from "@/lib/types";
 import { useKitchen } from "./KitchenProvider";
+import { RecipePicker } from "./RecipePicker";
 import { upcomingDays } from "./RecipeView";
 
 const AVOID: [string, string[]][] = [
@@ -19,10 +20,13 @@ export function PlanView() {
   const [failed, setFailed] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [calendar, setCalendar] = useState(false);
+  const [adding, setAdding] = useState<{ iso: string; label: string; meal?: "lunch" } | null>(null);
 
   useEffect(() => {
+    try { setCalendar(localStorage.getItem("recipeverse.planview") === "calendar"); } catch { /* private mode */ }
     db().from("recipes").select("slug,title,category,total_minutes,servings,diet,allergens,ingredient_keys")
-      .eq("status", "published").in("category", DINNER_COURSES)
+      .eq("status", "published")
       .then(({ data, error }) => (error ? setFailed(true) : setPool(data as PlanRecipe[])));
   }, []);
 
@@ -51,6 +55,20 @@ export function PlanView() {
   const keep = (iso: string, meal: Meal) => update((k) => ({
     plan: { ...k.plan, [iso]: (k.plan[iso] ?? []).map((m) => (m.slug === meal.slug && m.meal === meal.meal ? { ...m, auto: !meal.auto } : m)) },
   }));
+
+  const view = (next: boolean) => {
+    setCalendar(next);
+    try { localStorage.setItem("recipeverse.planview", next ? "calendar" : "list"); } catch { /* private mode */ }
+  };
+  function add(r: PlanRecipe) {
+    if (!adding) return;
+    const { iso, meal } = adding;
+    update((k) => ({
+      plan: { ...k.plan, [iso]: [...(k.plan[iso] ?? []).filter((m) => m.slug !== r.slug || m.meal !== meal), { slug: r.slug, title: r.title, people: prefs.people, ...(meal && { meal }) }] },
+    }));
+    setMessage("");
+  }
+  const drop = (iso: string, meal: Meal) => update((k) => ({ plan: { ...k.plan, [iso]: (k.plan[iso] ?? []).filter((m) => !(m.slug === meal.slug && m.meal === meal.meal)) } }));
 
   async function shop() {
     setBusy(true);
@@ -120,7 +138,12 @@ export function PlanView() {
         </ul>
       )}
 
-      <ol className="week">
+      <div className="segment view-switch" role="group" aria-label="How to show the week">
+        <button type="button" aria-pressed={!calendar} onClick={() => view(false)}>List</button>
+        <button type="button" aria-pressed={calendar} onClick={() => view(true)}>Calendar</button>
+      </div>
+
+      <ol className={calendar ? "week calendar" : "week"}>
         {days.map((d) => {
           const today = kitchen.plan[d.iso] ?? [];
           const lunches = today.filter((m) => m.meal === "lunch");
@@ -131,12 +154,19 @@ export function PlanView() {
               <div className={lunches.length ? "slot lunch" : "slot lunch empty"}>
                 <small>Lunch</small>
                 {lunches.map((m) => (
-                  <p key={m.slug}>
-                    <Link href={`/recipes/${m.slug}`}>{m.title}</Link>
-                    <span className="from">Leftovers from last night</span>
-                  </p>
+                  <div key={m.slug} className="meal">
+                    <p>
+                      <Link href={`/recipes/${m.slug}`}>{m.title}</Link>
+                      <span className={m.leftover ? "from" : undefined}>{m.leftover ? "Leftovers from last night" : m.people ? `make ${m.people}` : ""}</span>
+                    </p>
+                    <div className="meal-actions">
+                      <button type="button" className="link" onClick={() => drop(d.iso, m)}>Remove</button>
+                    </div>
+                  </div>
                 ))}
-                {!lunches.length && <p className="none">Nothing planned</p>}
+                {!lunches.length && (
+                  <button type="button" className="add" aria-label={`Add lunch, ${d.label}`} onClick={() => setAdding({ iso: d.iso, label: d.label, meal: "lunch" })}>Add lunch</button>
+                )}
               </div>
               <div className="slot dinner">
                 <small>Dinner</small>
@@ -156,12 +186,19 @@ export function PlanView() {
                     </div>
                   );
                 })}
-                {!dinners.length && <p className="none">Nothing planned</p>}
+                {!dinners.length && (
+                  <button type="button" className="add" aria-label={`Add dinner, ${d.label}`} onClick={() => setAdding({ iso: d.iso, label: d.label })}>Add dinner</button>
+                )}
               </div>
             </li>
           );
         })}
       </ol>
+
+      {adding && (
+        <RecipePicker heading={`${adding.meal ? "Lunch" : "Dinner"}, ${adding.label}`} recipes={pool} avoid={prefs.avoid} veg={prefs.veg}
+          onPick={add} onClose={() => setAdding(null)} />
+      )}
 
       {!!planned.length && (
         <div className="actions">

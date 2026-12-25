@@ -189,14 +189,57 @@ html:has(.drawer[open]) { overflow: hidden; }
 .slot p a:hover { text-decoration: underline; }
 .slot p span { display: block; font-size: .9rem; color: var(--muted); }
 .slot .from { color: var(--leaf); }
-.slot .none { color: var(--muted); }
+.add { display: block; min-height: 44px; padding: 0 .9rem; border: 1.5px dashed var(--cobalt); border-radius: 999px; background: #fff; color: var(--cobalt); font-weight: 650; margin-top: .3rem; }
+.add::before { content: "+ "; }
+.view-switch { display: none; }
+.picker { width: min(560px, 100% - 1.5rem); height: min(640px, 85dvh); padding: 0; border: 0; border-radius: 16px; background: var(--enamel); color: var(--ink); box-shadow: 0 24px 60px rgba(2,35,76,.35); }
+.picker::backdrop { background: rgba(2,35,76,.45); }
+.picker-inner { display: flex; flex-direction: column; height: 100%; }
+.picker-inner > input, .picker-inner > p { margin: .8rem 1rem .4rem; width: auto !important; }
+.picker ul { flex: 1; overflow-y: auto; overscroll-behavior: contain; list-style: none; margin: 0; padding: 0 1rem 1rem; }
+.picker li button { width: 100%; min-height: 48px; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .4rem .5rem; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; }
+.picker li button:hover { background: var(--steel); }
+.picker em { display: block; font-size: .85rem; color: var(--tomato); font-style: normal; }
+.picker small { color: var(--muted); white-space: nowrap; }
+html:has(.picker[open]) { overflow: hidden; }
 .lunch { background: #eef6e8; border: 1.5px dashed var(--leaf); }
 .lunch.empty { background: none; border-color: var(--line); }
 .dinner { background: var(--steel); }
 .meal { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .6rem; padding-block: .2rem; }
 .meal p { flex: 1 1 220px; font-size: 1.05rem; }
 .meal-actions { display: flex; gap: .5rem; align-items: center; }
-@media (min-width: 860px) { .week > li { grid-template-columns: 9rem 2fr 3fr; } }
+@media screen and (min-width: 860px) {
+  .week > li { grid-template-columns: 9rem 2fr 3fr; }
+  .view-switch { display: inline-flex; }
+  .week.calendar { grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto auto auto; gap: .4rem; }
+  .week.calendar > li { display: grid; grid-template-columns: minmax(0, 1fr); grid-row: span 3; grid-template-rows: subgrid; gap: .4rem; }
+  .week.calendar h2 { font-size: .95rem; margin: 0; }
+  .week.calendar .slot { padding: .5rem; overflow-wrap: break-word; }
+  .week.calendar .meal { flex-direction: column; align-items: flex-start; }
+  .week.calendar .meal p { flex: none; font-size: .92rem; }
+  .week.calendar .meal-actions { flex-wrap: wrap; gap: .3rem; }
+  .week.calendar .meal-actions .chip { min-height: 34px; padding: 0 .6rem; font-size: .85rem; }
+  .week.calendar .meal-actions .link { font-size: .85rem; }
+  .week.calendar .add { padding: 0 .5rem; font-size: .85rem; }
+}
+/* The printed week is always the calendar, on its side, to go on the fridge. */
+@page week { size: landscape; margin: 10mm; }
+@media print {
+  .plan-page { page: week; }
+  .plan-page h1 { font-size: 20pt; margin-bottom: 8pt; }
+  .week { grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto auto auto; gap: .4rem; }
+  .week > li { display: grid; grid-template-columns: minmax(0, 1fr); grid-row: span 3; grid-template-rows: subgrid; gap: .4rem; }
+  .week h2 { font-size: .95rem; margin: 0; }
+  .week .slot { padding: .5rem; overflow-wrap: break-word; }
+  .week .meal { flex-direction: column; align-items: flex-start; }
+  .week .meal p { flex: none; font-size: .92rem; }
+  .week .meal-actions { flex-wrap: wrap; gap: .3rem; }
+  .week .meal-actions .chip { min-height: 34px; padding: 0 .6rem; font-size: .85rem; }
+  .week .meal-actions .link { font-size: .85rem; }
+  .week .add { padding: 0 .5rem; font-size: .85rem; }
+  .week .slot { border: 1px solid #999; background: none; }
+  .week .add, .week .meal-actions, .view-switch, main .lede, .ok { display: none !important; }
+}
 
 body { overflow-x: clip; }
 .banner { position: relative; margin: -1.5rem calc(50% - 50vw) 3.5rem !important; height: max(min(100svh, 66.6vw), 45.5vw, 520px); background: #9aa1aa; }

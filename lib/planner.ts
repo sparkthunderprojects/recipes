@@ -34,6 +34,9 @@ export function suits(r: PlanRecipe, day: Day, prefs: PlanPrefs): boolean {
   return day.weekend || !prefs.limit || (r.total_minutes !== null && r.total_minutes <= prefs.limit);
 }
 
+/** "Risotto", "curry", "soup": the last word of a title says what sort of dish it is. */
+const kind = (r: PlanRecipe) => r.title.toLowerCase().split(" ").pop();
+
 function pick(pool: PlanRecipe[], chosen: PlanRecipe[], random: () => number): PlanRecipe | null {
   const have = new Set(chosen.flatMap((r) => r.ingredient_keys));
   let best: PlanRecipe | null = null, top = -Infinity;
@@ -43,8 +46,9 @@ function pick(pool: PlanRecipe[], chosen: PlanRecipe[], random: () => number): P
     const meat = protein(r);
     const repeats = meat ? chosen.filter((c) => protein(c) === meat).length : 0;
     const soups = r.category === "Soups and stews" ? chosen.filter((c) => c.category === r.category).length : 0;
+    const alike = chosen.filter((c) => kind(c) === kind(r)).length;
     // The random part is large enough that asking again gives a different week.
-    const score = Math.min(shared, 5) * 1.2 - (keys.length - shared) * 0.15 - repeats * 4 - soups * 3 + random() * 7;
+    const score = Math.min(shared, 5) * 1.2 - (keys.length - shared) * 0.15 - repeats * 4 - soups * 3 - alike * 8 + random() * 7;
     if (score > top) { top = score; best = r; }
   }
   return best;

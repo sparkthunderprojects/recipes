@@ -129,3 +129,11 @@ test("swapping and removing a dinner takes its leftovers with it", () => {
   const removed = removeDinner(plan, week, "d0", old);
   assert.ok(!removed.d1.some((m) => m.leftover));
 });
+
+test("one week does not get two of the same sort of dish when there is a choice", () => {
+  const pool = [planned("a", { title: "Mushroom Risotto" }), planned("b", { title: "Pea Risotto" }), ...many.slice(0, 7).map((r, i) => ({ ...r, title: `Dish ${i} kind${i}` }))];
+  for (let n = 0; n < 20; n++) {
+    const plan = planWeek({}, week, pool, { ...DEFAULT_PREFS, leftovers: false });
+    assert.ok(week.filter((d) => /Risotto/.test(plan[d.iso][0].title)).length <= 1);
+  }
+});
