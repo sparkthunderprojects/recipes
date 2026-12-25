@@ -121,7 +121,7 @@ const PLANT_SAFE = /\b(peanut|almond|apple|cocoa|cashew|sunflower) butter\b|\b(c
 const ALLERGENS: [string, RegExp][] = [
   ["dairy", /\b(milk|buttermilk|butter|cream|cheese|yogurt|yoghurt|ghee|half[- ]and[- ]half|whey|ice cream|whipped topping|custard|caramel|parmesan|mozzarella|cheddar|feta|ricotta|mascarpone|gorgonzola|gruy[eè]re|provolone|brie|gouda|romano|colby|monterey jack|pepper[- ]?jack|queso|cotija|velveeta|irish cream|gelato|pudding)\b/],
   ["egg", /\b(eggs?|egg whites?|egg yolks?|mayonnaise|meringue|eggnog)\b/],
-  ["gluten", /\b(all-purpose flour|flour|wheat|bread|pasta|spaghetti|macaroni|noodles?|couscous|barley|rye|crackers?|cookies?|cake mix|pie crusts?|pie shells?|pastry|phyllo|biscuits?|tortillas?|beer|soy sauce|breadcrumbs|croutons|ladyfingers?|pound cake)\b/],
+  ["gluten", /\b(all-purpose flour|flour|wheat|bread|pasta|spaghetti|macaroni|noodles?|couscous|orzo|panko|linguine|fettuccine|penne|gnocchi|barley|rye|crackers?|cookies?|cake mix|pie crusts?|pie shells?|pastry|phyllo|biscuits?|tortillas?|beer|soy sauce|breadcrumbs|croutons|ladyfingers?|pound cake)\b/],
   ["tree nuts", /\b(almonds?|walnuts?|pecans?|cashews?|pistachios?|hazelnuts?|macadamia|pine nuts?|amaretto|praline|marzipan)\b/],
   ["peanuts", /\bpeanuts?\b/],
   ["soy", /\b(soy|tofu|edamame|miso|tempeh)\b/],

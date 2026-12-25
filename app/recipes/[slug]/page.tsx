@@ -70,6 +70,7 @@ export default async function RecipePage({ params }: Props) {
       <Reviews recipeId={r.id} />
       {similar.length > 0 && <section><h2>Cook next</h2><Grid recipes={similar} /></section>}
       {r.source_url && <p className="hint source">Recipe from <a className="link" href={r.source_url} rel="nofollow noopener" target="_blank">{r.source_name}</a>.</p>}
+      {r.source_name === "Recipeverse original" && <p className="hint source">A new Recipeverse recipe that has not been kitchen-tested yet.</p>}
       {r.author_name && <p className="hint source">Shared by {r.author_name}.</p>}
     </article>
   );
