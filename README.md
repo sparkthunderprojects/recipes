@@ -24,6 +24,10 @@ The first deploy attaches therecipeverse.com and www (see `wrangler.jsonc`). Rem
 for those two names first. The site stays hidden from search engines until you add the build variable
 `SITE_INDEXING=true` and redeploy.
 
+## Caching
+
+Pages and recipe lists are cached in the R2 bucket `recipes-cache` and refresh within about five minutes.
+
 ## Make yourself a moderator
 
 Create your account on the site, then run this in the Supabase SQL editor:
