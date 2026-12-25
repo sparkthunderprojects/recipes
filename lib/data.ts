@@ -35,3 +35,12 @@ export const pantryOptions = unstable_cache(async (): Promise<string[]> => {
   if (error) throw new Error(`Could not load ingredients: ${error.message}`);
   return (data as { name: string }[]).map((d) => d.name);
 }, ["pantry-options"], { revalidate: 300 });
+
+/** The search itself returns no descriptions, so they are fetched for the page being shown. */
+export async function descriptions(slugs: string[]): Promise<Record<string, string | null>> {
+  if (!slugs.length) return {};
+  const { data, error } = await db().from("recipes").select("slug,description").in("slug", slugs);
+  // A card without its description is still useful, so this never breaks the page.
+  if (error) return {};
+  return Object.fromEntries((data as { slug: string; description: string | null }[]).map((r) => [r.slug, r.description]));
+}

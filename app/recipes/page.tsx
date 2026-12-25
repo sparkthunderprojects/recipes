@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FilterDrawer } from "@/components/FilterDrawer";
-import { Grid } from "@/components/RecipeCard";
+import { cookies } from "next/headers";
+import { Results, type ResultView } from "@/components/Results";
 import { ALLERGEN_NAMES, CATEGORIES } from "@/lib/config";
-import { searchRecipes } from "@/lib/data";
+import { descriptions, searchRecipes } from "@/lib/data";
 
 type Params = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || undefined;
@@ -27,6 +28,8 @@ export default async function Recipes({ searchParams }: { searchParams: Promise<
     without: without.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean),
     limit: PER_PAGE, offset: (page - 1) * PER_PAGE,
   });
+  const about = await descriptions(recipes.map((r) => r.slug));
+  const view: ResultView = (await cookies()).get("rv-results")?.value === "grid" ? "grid" : "list";
   const pages = Math.ceil(total / PER_PAGE);
   const href = (n: number) => {
     const u = new URLSearchParams();
@@ -40,6 +43,8 @@ export default async function Recipes({ searchParams }: { searchParams: Promise<
     <>
       <h1>{q ? `Results for “${q}”` : category ?? "All recipes"}</h1>
       <p className="hint">{total} {total === 1 ? "recipe" : "recipes"}</p>
+      <div>
+          <Results recipes={recipes.map((r) => ({ ...r, description: about[r.slug] ?? null }))} initialView={view} filters={
       <FilterDrawer count={applied}>
           <form action="/recipes" className="form" key={href(1)}>
             <label>Search<input type="search" name="q" defaultValue={q} /></label>
@@ -79,9 +84,8 @@ export default async function Recipes({ searchParams }: { searchParams: Promise<
             <Link href="/recipes" className="link">Reset</Link>
           </form>
       </FilterDrawer>
-      <div>
-          {recipes.length ? <Grid recipes={recipes} eager={4} />
-            : <p>Nothing matches all of that. <Link className="link" href="/recipes">Clear the filters</Link> or try fewer words.</p>}
+        } />
+          {!recipes.length && <p>Nothing matches all of that. <Link className="link" href="/recipes">Clear the filters</Link> or try fewer words.</p>}
           {pages > 1 && (
             <nav className="pager" aria-label="Pages">
               {page > 1 && <Link className="btn ghost" href={href(page - 1)}>Previous</Link>}
