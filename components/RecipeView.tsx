@@ -21,7 +21,16 @@ export function upcomingDays(n = 7) {
 
 export function RecipeView({ recipe }: { recipe: Recipe }) {
   const { kitchen, update, ready } = useKitchen();
-  const [servings, setServings] = useState(recipe.servings);
+  const servings = (ready && kitchen.servings[recipe.slug]) || recipe.servings;
+  const setServings = (next: number) => update((k) => ({ servings: { ...k.servings, [recipe.slug]: Math.min(500, Math.max(1, next)) } }));
+  const today = upcomingDays(1)[0].iso;
+  const diary = (ready && kitchen.cooked[recipe.slug]) || [];
+  const cookedToday = diary.includes(today);
+  const logCook = () => update((k) => {
+    const days = k.cooked[recipe.slug] ?? [];
+    return { cooked: { ...k.cooked, [recipe.slug]: (cookedToday ? days.filter((d) => d !== today) : [...days, today]).slice(-30) } };
+  });
+  const note = ready ? kitchen.notes[recipe.slug] ?? "" : "";
   const [ticked, setTicked] = useState<number[]>([]);
   const [done, setDone] = useState<number[]>([]);
   const [cooking, setCooking] = useState(false);
@@ -90,9 +99,9 @@ export function RecipeView({ recipe }: { recipe: Recipe }) {
           <h2 id="ing">Ingredients</h2>
           <div className="controls">
             <div className="stepper">
-              <button type="button" onClick={() => setServings((s) => Math.max(1, s - 1))} aria-label="Fewer servings">−</button>
+              <button type="button" onClick={() => setServings(servings - 1)} aria-label="Fewer servings">−</button>
               <output aria-live="polite">Serves {servings}</output>
-              <button type="button" onClick={() => setServings((s) => Math.min(500, s + 1))} aria-label="More servings">+</button>
+              <button type="button" onClick={() => setServings(servings + 1)} aria-label="More servings">+</button>
             </div>
             <div className="segment" role="group" aria-label="Units">
               {(["us", "metric"] as const).map((u) => (
@@ -126,15 +135,22 @@ export function RecipeView({ recipe }: { recipe: Recipe }) {
               </li>
             ))}
           </ol>
-          <label className="notes">
-            <span>Your private notes</span>
-            <textarea value={ready ? kitchen.notes[recipe.slug] ?? "" : ""} maxLength={1000} placeholder="Less sugar next time, 5 minutes longer in our oven…"
-              onChange={(e) => { const v = e.target.value; update((k) => ({ notes: { ...k.notes, [recipe.slug]: v } })); }} />
-          </label>
+          <div className="my-version">
+            <h3>My version</h3>
+            <label className="notes">
+              <span>Your private notes. They show while you cook.</span>
+              <textarea value={note} maxLength={1000} placeholder="Less sugar next time, 5 minutes longer in our oven…"
+                onChange={(e) => { const v = e.target.value; update((k) => ({ notes: { ...k.notes, [recipe.slug]: v } })); }} />
+            </label>
+            <p><button type="button" className="btn ghost" aria-pressed={cookedToday} onClick={logCook}>{cookedToday ? "Cooked today ✓ (undo)" : "I cooked this today"}</button></p>
+            {diary.length > 0 && (
+              <p className="hint">Cooked {diary.length === 1 ? "once" : `${diary.length} times`}, last on {new Date(`${diary[diary.length - 1]}T12:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}. <a className="link" href="/saved">All your notes</a></p>
+            )}
+          </div>
         </section>
       </div>
       {!cooking && <TimerTray />}
-      {cooking && <CookMode recipe={recipe} factor={factor} units={units} onClose={() => setCooking(false)} />}
+      {cooking && <CookMode recipe={recipe} factor={factor} units={units} note={note} onClose={() => setCooking(false)} />}
     </TimerProvider>
   );
 }

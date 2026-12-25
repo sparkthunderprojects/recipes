@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Grid } from "@/components/RecipeCard";
 import { RecipeView } from "@/components/RecipeView";
@@ -6,6 +7,8 @@ import { Reviews } from "@/components/Reviews";
 import { SITE } from "@/lib/config";
 import { getRecipe } from "@/lib/data";
 import { similarRecipes } from "@/lib/similar";
+import { hasPage, ingredientSlug } from "@/lib/ingredientPages";
+import { everyday } from "@/lib/season";
 import { swapsFor } from "@/lib/swaps";
 import type { Recipe } from "@/lib/types";
 
@@ -64,6 +67,10 @@ export default async function RecipePage({ params }: Props) {
           <p className="hint">A swap can change the allergens, the diet labels and the figures on this page, so check your packets.</p>
         </section>
       )}
+      <section aria-labelledby="about">
+        <h2 id="about">About the ingredients</h2>
+        <ul className="chips">{r.ingredient_keys.filter(hasPage).map((k) => <li key={k}><Link href={`/ingredients/${ingredientSlug(k)}`}>{everyday(k)}</Link></li>)}</ul>
+      </section>
       <section className="nutrition" aria-labelledby="nut">
         <h2 id="nut">Nutrition per serving</h2>
         {r.nutrition.length ? (

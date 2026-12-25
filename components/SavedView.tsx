@@ -5,6 +5,7 @@ import { db } from "@/lib/supabase";
 import type { RecipeCard } from "@/lib/types";
 import { useKitchen } from "./KitchenProvider";
 import { Grid } from "./RecipeCard";
+import { MyNotes } from "./MyNotes";
 
 export function SavedView() {
   const { kitchen, ready, user } = useKitchen();
@@ -32,6 +33,7 @@ export function SavedView() {
     <>
       {!user && <p className="hint">Saved on this device only. <Link className="link" href="/account">Sign in</Link> to keep them everywhere.</p>}
       {cards.length ? <Grid recipes={cards} /> : <p>Nothing saved yet. Tap the heart on any <Link className="link" href="/recipes">recipe</Link>.</p>}
+      <MyNotes />
     </>
   );
 }

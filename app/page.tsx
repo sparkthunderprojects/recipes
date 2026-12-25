@@ -32,6 +32,7 @@ export default async function Home() {
       </section>
       <section>
         <h2>Browse by course</h2>
+        <p><Link className="link" href="/ingredients">Or start from an ingredient</Link></p>
         <ul className="categories">
           {CATEGORIES.map((c) => <li key={c}><Link href={`/recipes?category=${encodeURIComponent(c)}`}>{c}</Link></li>)}
         </ul>

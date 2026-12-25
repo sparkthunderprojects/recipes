@@ -32,7 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div className="wrap">
               <p><b>{SITE.name}</b>. No pop-ups, no life stories before the recipe.</p>
               <p>{SITE.name} is part of the <b>Sparkthunder Interactive</b> family.</p>
-              <p><Link href="/submit">Share a recipe</Link> <Link href="/account">Your account</Link></p>
+              <p><Link href="/ingredients">Ingredients A to Z</Link> <Link href="/submit">Share a recipe</Link> <Link href="/account">Your account</Link></p>
               <p className="hint">Allergen and diet labels are worked out automatically from ingredient text. Always check packet labels if an allergy matters. Calories are estimates.</p>
             </div>
           </footer>

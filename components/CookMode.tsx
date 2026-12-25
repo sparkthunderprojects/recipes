@@ -5,7 +5,7 @@ import type { Recipe } from "@/lib/types";
 import { Step } from "./Step";
 import { TimerTray } from "./Timers";
 
-export function CookMode({ recipe, factor, units, onClose }: { recipe: Recipe; factor: number; units: Units; onClose: () => void }) {
+export function CookMode({ recipe, factor, units, note, onClose }: { recipe: Recipe; factor: number; units: Units; note: string; onClose: () => void }) {
   const [at, setAt] = useState(0);
   const [all, setAll] = useState(false);
   const [awake, setAwake] = useState(true);
@@ -53,6 +53,7 @@ export function CookMode({ recipe, factor, units, onClose }: { recipe: Recipe; f
       </div>
       <div className="progress"><div style={{ width: `${((at + 1) / recipe.steps.length) * 100}%` }} /></div>
       <div className="cook-body">
+        {note && <p className="cook-note"><b>Your note:</b> {note}</p>}
         <p className="cook-step"><Step text={recipe.steps[at]} units={units} /></p>
         {shown.length > 0 && (
           <ul className="cook-ingredients">

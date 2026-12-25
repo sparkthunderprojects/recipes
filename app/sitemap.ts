@@ -13,7 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (data.length < 1000) break;
   }
   return [
-    { url: SITE.url }, { url: `${SITE.url}/recipes` }, { url: `${SITE.url}/kitchen` },
+    { url: SITE.url }, { url: `${SITE.url}/recipes` }, { url: `${SITE.url}/kitchen` }, { url: `${SITE.url}/ingredients` },
     ...CATEGORIES.map((c) => ({ url: `${SITE.url}/recipes?category=${encodeURIComponent(c)}` })),
     ...slugs.map((r) => ({ url: `${SITE.url}/recipes/${r.slug}` })),
   ];

@@ -3,9 +3,9 @@ import { mostSimilar, type Profile } from "./similarity";
 import { db } from "./supabase";
 import type { Recipe, RecipeCard } from "./types";
 
-const COLUMNS = "id,slug,title,category,subcategory,total_minutes,servings,source_rating,avg_rating,review_count,image_url,diet,calories";
+export const COLUMNS = "id,slug,title,category,subcategory,total_minutes,servings,source_rating,avg_rating,review_count,image_url,diet,calories";
 
-const profiles = unstable_cache(async (): Promise<Profile[]> => {
+export const profiles = unstable_cache(async (): Promise<Profile[]> => {
   const all: Profile[] = [];
   // The database hands out at most 1,000 rows at a time.
   for (let from = 0; ; from += 1000) {

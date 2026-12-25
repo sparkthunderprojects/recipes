@@ -6,6 +6,7 @@ import { shoppingList } from "../lib/shopping.ts";
 import { mergeKitchens, EMPTY } from "../lib/kitchen.ts";
 import { understand } from "../lib/smartSearch.ts";
 import { mostSimilar } from "../lib/similarity.ts";
+import { goesWith, ingredientCounts } from "../lib/ingredientPages.ts";
 
 test("splits joined ingredient text without breaking prep notes", () => {
   assert.deepEqual(
@@ -80,4 +81,15 @@ test("similar recipes go by rare shared ingredients and keep puddings apart", ()
     r(3, "Soups and stews", ["salt", "onion"]), r(4, "Desserts", ["miso", "salmon"]),
   ];
   assert.deepEqual(mostSimilar(all[0], all, 4), [2]);
+});
+
+test("ingredient pages count uses and pair what turns up together", () => {
+  const all = [["leek", "potato", "salt"], ["leek", "potato", "water"], ["leek", "salt"], ["rice", "salt"]].map((ingredient_keys) => ({ ingredient_keys }));
+  assert.deepEqual(ingredientCounts(all)[0], ["leek", 3]);
+  assert.deepEqual(goesWith("leek", all), ["potato"]);
+});
+
+test("signing in keeps both cooking diaries", () => {
+  const m = mergeKitchens({ ...EMPTY, cooked: { a: ["2026-12-02"] } }, { ...EMPTY, cooked: { a: ["2026-12-01"] } });
+  assert.deepEqual(m.cooked.a, ["2026-12-01", "2026-12-02"]);
 });
