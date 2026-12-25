@@ -40,16 +40,16 @@ select.btn { width: auto; }
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-block: 1rem .5rem; }
 
 .header { border-bottom: 1.5px solid var(--line); }
-.header-row { display: flex; align-items: center; gap: 1rem; padding-block: .8rem .4rem; }
+.header-row { display: flex; align-items: center; gap: clamp(.75rem, 2vw, 1.5rem); padding-block: .6rem; position: relative; }
 .brand { flex: none; }
 .brand img { width: auto; height: 68px; }
-.header-gap { flex: 1; }
-.header-search { flex: 1; display: flex; max-width: 34rem; margin-inline: auto; }
+.header-search { flex: 1; display: flex; min-width: 0; max-width: 22rem; }
 .header-search input:not([type=checkbox]) { border-radius: 999px 0 0 999px; border-right: 0; min-width: 0; }
 .header-search button { border: 0; background: var(--green); color: #fff; font-weight: 650; padding-inline: 1.1rem; border-radius: 0 999px 999px 0; }
-.account-link { font-weight: 650; white-space: nowrap; }
-.nav { display: flex; gap: clamp(.65rem, 2.6vw, 1.4rem); overflow-x: auto; scrollbar-width: none; }
-.nav a { font-size: clamp(.86rem, 3.6vw, .95rem); padding: .6rem 0; text-decoration: none; font-weight: 600; white-space: nowrap; border-bottom: 3px solid transparent; }
+.account-link { font-weight: 650; white-space: nowrap; margin-left: auto; }
+.menu-button { display: none; min-height: 44px; padding: 0 1rem; border: 2px solid var(--cobalt); border-radius: 999px; background: #fff; color: var(--cobalt); font-weight: 700; }
+.nav { display: flex; gap: clamp(.8rem, 1.6vw, 1.4rem); }
+.nav a { font-size: .98rem; padding: .6rem 0; text-decoration: none; font-weight: 600; white-space: nowrap; border-bottom: 3px solid transparent; }
 .nav a:hover, .nav a[aria-current] { border-color: var(--cobalt); }
 .count { margin-left: .35rem; background: var(--butter); border-radius: 999px; padding: 0 .45rem; font-size: .8rem; font-variant-numeric: tabular-nums; }
 .sync-error { color: var(--tomato); font-size: .9rem; }
@@ -197,8 +197,13 @@ body { overflow-x: clip; }
   .brand img { height: 52px; }
   .banner { min-height: 520px; }
   .banner > img { object-position: 70% center; }
-  .header-row { flex-wrap: wrap; justify-content: space-between; }
-  .header-search { order: 3; flex-basis: 100%; max-width: none; }
+}
+@media (max-width: 999px) {
+  .menu-button { display: inline-flex; align-items: center; }
+  .nav { display: none; position: absolute; z-index: 15; top: 100%; inset-inline: 0; flex-direction: column; gap: 0; padding: .4rem 1rem; background: #fff; border: 1.5px solid var(--line); border-radius: 0 0 16px 16px; box-shadow: 0 16px 40px rgba(20,33,61,.2); }
+  .nav.open { display: flex; }
+  .nav a { padding: .8rem 0; }
+  .header-search { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print {
@@ -208,4 +213,12 @@ body { overflow-x: clip; }
   .sheet { background: none; padding: 0; position: static; max-height: none; overflow: visible; }
   .steps p, .ingredients { font-size: 11pt; }
   .ingredients label { padding: .15rem 0; }
+}
+
+/* Menu sits on the right of the logo's row, as in the approved design. */
+@media (min-width: 1000px) {
+  .brand { order: -2; }
+  .header-search { order: -1; }
+  .nav { margin-left: auto; }
+  .account-link { margin-left: 0; }
 }
