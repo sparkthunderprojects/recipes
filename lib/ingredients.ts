@@ -119,18 +119,18 @@ export function parseIngredient(line: string): Ingredient {
 const PLANT_SAFE = /\b(peanut|almond|apple|cocoa|cashew|sunflower) butter\b|\b(coconut|almond|soy|oat|rice) (milk|cream)\b|\bcream of (coconut|tartar)\b|\bbutter(nut|scotch)\b|\beggplant\b|\bvegetable (broth|stock)\b|\bbutter lettuce\b|\bcream sherry\b/g;
 
 const ALLERGENS: [string, RegExp][] = [
-  ["dairy", /\b(milk|buttermilk|butter|cream|cheese|yogurt|yoghurt|ghee|half[- ]and[- ]half|whey|ice cream|whipped topping|custard|caramel|parmesan|mozzarella|cheddar|feta|ricotta|mascarpone|gorgonzola|gruy[eè]re|provolone|brie|gouda|romano|colby|monterey jack|pepper[- ]?jack|queso|cotija|velveeta|irish cream|gelato|pudding)\b/],
+  ["dairy", /\b(milk|buttermilk|butter|cream|cheese|yogurt|yoghurt|ghee|half[- ]and[- ]half|whey|ice cream|whipped topping|custard|caramel|parmesan|pecorino|kefalotyri|paneer|halloumi|mozzarella|cheddar|feta|ricotta|mascarpone|gorgonzola|gruy[eè]re|provolone|brie|gouda|romano|colby|monterey jack|pepper[- ]?jack|queso|cotija|velveeta|irish cream|gelato|pudding)\b/],
   ["egg", /\b(eggs?|egg whites?|egg yolks?|mayonnaise|meringue|eggnog)\b/],
-  ["gluten", /\b(all-purpose flour|flour|wheat|bread|pasta|spaghetti|macaroni|noodles?|couscous|pizza dough|sourdough|orzo|panko|linguine|fettuccine|penne|gnocchi|barley|rye|crackers?|cookies?|cake mix|pie crusts?|pie shells?|pastry|phyllo|biscuits?|tortillas?|beer|soy sauce|breadcrumbs|croutons|ladyfingers?|pound cake)\b/],
+  ["gluten", /\b(all-purpose flour|flour|wheat|bread|pasta|spaghetti|macaroni|(?<!rice )(?<!glass )noodles?|couscous|lasagne|pitta|pita|pancakes|hoisin|doubanjiang|stout|guinness|pizza dough|sourdough|orzo|panko|linguine|fettuccine|penne|gnocchi|barley|rye|crackers?|cookies?|cake mix|pie crusts?|pie shells?|pastry|phyllo|biscuits?|tortillas?|beer|soy sauce|breadcrumbs|croutons|ladyfingers?|pound cake)\b/],
   ["tree nuts", /\b(almonds?|walnuts?|pecans?|cashews?|pistachios?|hazelnuts?|macadamia|pine nuts?|amaretto|praline|marzipan)\b/],
   ["peanuts", /\bpeanuts?\b/],
-  ["soy", /\b(soy|tofu|edamame|miso|tempeh)\b/],
-  ["fish", /\b(fish|salmon|tuna|cod|halibut|tilapia|anchov\w+|worcestershire)\b/],
+  ["soy", /\b(soy|tofu|edamame|miso|tempeh|hoisin|doubanjiang)\b/],
+  ["fish", /\b(fish|salmon|tuna|cod|haddock|halibut|tilapia|anchov\w+|worcestershire)\b/],
   ["shellfish", /\b(shrimp|prawns?|crab\w*|lobster|scallops?|clams?|mussels?|oysters?)\b/],
   ["sesame", /\b(sesame|tahini)\b/],
 ];
 
-const MEAT = /\b(chicken|turkey|duck|beef|steak|pork|bacon|ham|sausages?|prosciutto|pepperoni|salami|lamb|veal|venison|meat|meatballs?|lard|gelatin|jell-o|marshmallows?|fish|salmon|tuna|cod|halibut|tilapia|anchov\w+|worcestershire|shrimp|prawns?|crab\w*|lobster|scallops?|clams?|mussels?|oysters?|suet|chorizo|brisket|ribs|bouillon|consomm[eé]|pancetta|clamato)\b/;
+const MEAT = /\b(chicken|turkey|duck|beef|steak|pork|bacon|ham|sausages?|prosciutto|pepperoni|salami|lamb|veal|venison|meat|meatballs?|lard|gelatin|jell-o|marshmallows?|fish|salmon|tuna|cod|halibut|tilapia|anchov\w+|worcestershire|shrimp|prawns?|crab\w*|lobster|scallops?|clams?|mussels?|oysters?|suet|chorizo|brisket|ribs|bouillon|consomm[eé]|pancetta|guanciale|lardons|haddock|clamato)\b/;
 
 const plain = (lines: Ingredient[]) => lines.map((i) => i.raw.toLowerCase().replace(PLANT_SAFE, " ")).join(" | ");
 
