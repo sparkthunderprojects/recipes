@@ -15,7 +15,7 @@ export function upcomingDays(n = 7) {
     const d = new Date();
     d.setDate(d.getDate() + i);
     const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    return { iso, label: i === 0 ? "Today" : d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" }) };
+    return { iso, weekend: d.getDay() === 0 || d.getDay() === 6, label: i === 0 ? "Today" : d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" }) };
   });
 }
 
@@ -49,7 +49,7 @@ export function RecipeView({ recipe }: { recipe: Recipe }) {
   function plan(day: string, label: string) {
     if (!day) return;
     update((k) => ({
-      plan: { ...k.plan, [day]: [...(k.plan[day] ?? []).filter((m) => m.slug !== recipe.slug), { slug: recipe.slug, title: recipe.title }] },
+      plan: { ...k.plan, [day]: [...(k.plan[day] ?? []).filter((m) => m.slug !== recipe.slug || m.meal), { slug: recipe.slug, title: recipe.title }] },
     }));
     setMessage(`Planned for ${label.toLowerCase() === "today" ? "today" : label}.`);
   }

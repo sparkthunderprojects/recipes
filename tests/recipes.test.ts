@@ -1,3 +1,5 @@
+import { planWeek, removeDinner, shopFactors, swapDinner, type PlanRecipe } from "../lib/planner.ts";
+import { DEFAULT_PREFS } from "../lib/kitchen.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { detectAllergens, detectDiet, parseIngredient, splitIngredientString, toNumber } from "../lib/ingredients.ts";
@@ -92,4 +94,38 @@ test("ingredient pages count uses and pair what turns up together", () => {
 test("signing in keeps both cooking diaries", () => {
   const m = mergeKitchens({ ...EMPTY, cooked: { a: ["2026-12-02"] } }, { ...EMPTY, cooked: { a: ["2026-12-01"] } });
   assert.deepEqual(m.cooked.a, ["2026-12-01", "2026-12-02"]);
+});
+
+const planned = (slug: string, extra: Partial<PlanRecipe> = {}): PlanRecipe => ({
+  slug, title: slug, category: "Main dishes", total_minutes: 30, servings: 4, diet: [], allergens: [], ingredient_keys: ["onion"], ...extra,
+});
+const week = Array.from({ length: 7 }, (_, i) => ({ iso: `d${i}`, weekend: i > 4 }));
+const many = Array.from({ length: 20 }, (_, i) => planned(`r${i}`));
+
+test("plan my week fills seven dinners and saves lunches, without repeating", () => {
+  const plan = planWeek({}, week, many, DEFAULT_PREFS);
+  const dinners = week.flatMap((d) => plan[d.iso].filter((m) => !m.meal));
+  assert.equal(dinners.length, 7);
+  assert.equal(new Set(dinners.map((m) => m.slug)).size, 7);
+  assert.equal(week.flatMap((d) => plan[d.iso].filter((m) => m.leftover)).length, 3);
+  const factors = shopFactors(plan, week, new Map(many.map((r) => [r.slug, r.servings])));
+  assert.equal(factors.get(plan.d0[0].slug), 1); // two people, cooked double, recipe serves four
+});
+
+test("planning keeps meals added by hand and respects the choices", () => {
+  const pool = [planned("fish", { allergens: ["fish"] }), planned("slow", { total_minutes: 200 }), ...many];
+  const plan = planWeek({ d0: [{ slug: "mine", title: "mine" }] }, week, pool, { ...DEFAULT_PREFS, avoid: ["fish"] });
+  assert.deepEqual(plan.d0.map((m) => m.slug), ["mine"]);
+  const slugs = week.slice(0, 5).flatMap((d) => plan[d.iso].map((m) => m.slug));
+  assert.ok(!slugs.includes("fish") && !slugs.includes("slow"));
+});
+
+test("swapping and removing a dinner takes its leftovers with it", () => {
+  const plan = planWeek({}, week, many, DEFAULT_PREFS);
+  const old = plan.d0[0].slug;
+  const swapped = swapDinner(plan, week, "d0", old, many, DEFAULT_PREFS)!;
+  assert.notEqual(swapped.d0[0].slug, old);
+  assert.equal(swapped.d1.find((m) => m.leftover)?.slug, swapped.d0[0].slug);
+  const removed = removeDinner(plan, week, "d0", old);
+  assert.ok(!removed.d1.some((m) => m.leftover));
 });

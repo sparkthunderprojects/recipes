@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Meal plan" };
 export default function Page() {
   return (
     <>
-      <h1>This week’s meals</h1>
+      <h1>Plan my week</h1>
       <PlanView />
     </>
   );

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FilterDrawer } from "@/components/FilterDrawer";
 import { Grid } from "@/components/RecipeCard";
 import { ALLERGEN_NAMES, CATEGORIES } from "@/lib/config";
 import { searchRecipes } from "@/lib/data";
@@ -33,15 +34,13 @@ export default async function Recipes({ searchParams }: { searchParams: Promise<
     if (n > 1) u.set("page", String(n));
     return `/recipes?${u}`;
   };
-  const active = !!(category || time || cal || diet || without || free.length);
+  const applied = [category, time, cal, diet, without].filter(Boolean).length + free.length;
 
   return (
     <>
       <h1>{q ? `Results for “${q}”` : category ?? "All recipes"}</h1>
       <p className="hint">{total} {total === 1 ? "recipe" : "recipes"}</p>
-      <div className="browse">
-        <details className="filters" open={active || undefined}>
-          <summary>Filter and sort</summary>
+      <FilterDrawer count={applied}>
           <form action="/recipes" className="form" key={href(1)}>
             <label>Search<input type="search" name="q" defaultValue={q} /></label>
             <label>Course
@@ -79,8 +78,8 @@ export default async function Recipes({ searchParams }: { searchParams: Promise<
             <button className="btn">Show recipes</button>
             <Link href="/recipes" className="link">Reset</Link>
           </form>
-        </details>
-        <div>
+      </FilterDrawer>
+      <div>
           {recipes.length ? <Grid recipes={recipes} eager={4} />
             : <p>Nothing matches all of that. <Link className="link" href="/recipes">Clear the filters</Link> or try fewer words.</p>}
           {pages > 1 && (
@@ -90,7 +89,6 @@ export default async function Recipes({ searchParams }: { searchParams: Promise<
               {page < pages && <Link className="btn ghost" href={href(page + 1)}>Next</Link>}
             </nav>
           )}
-        </div>
       </div>
     </>
   );

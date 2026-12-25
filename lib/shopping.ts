@@ -2,7 +2,7 @@ import { AISLES, STAPLES } from "./foods.ts";
 import { formatNumber, showIngredient, unitLabel, type Units } from "./amounts.ts";
 import type { Ingredient } from "./types.ts";
 
-export type ListRecipe = { slug: string; title: string; factor: number; ingredients: Ingredient[] };
+export type ListRecipe = { slug: string; title: string; factor: number; ingredients: Ingredient[]; fromPlan?: boolean };
 export type ShopLine = { id: string; key: string; aisle: string; amounts: string[]; from: string[]; staple: boolean };
 
 // Spoon and cup measures add together, as do ounces and pounds.
