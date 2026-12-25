@@ -26,7 +26,7 @@ const UNITS: Record<string, string> = {
   teaspoon: "teaspoon", teaspoons: "teaspoon", tsp: "teaspoon", pound: "pound", pounds: "pound", lb: "pound", lbs: "pound",
   ounce: "ounce", ounces: "ounce", oz: "ounce", "fluid ounce": "fluid ounce", "fluid ounces": "fluid ounce",
   "fl oz": "fluid ounce", pint: "pint", pints: "pint", quart: "quart", quarts: "quart", gallon: "gallon", gallons: "gallon",
-  liter: "liter", liters: "liter", milliliter: "ml", milliliters: "ml", ml: "ml", gram: "g", grams: "g", g: "g",
+  liter: "liter", liters: "liter", litre: "liter", litres: "liter", rasher: "rasher", rashers: "rasher", milliliter: "ml", milliliters: "ml", ml: "ml", gram: "g", grams: "g", g: "g",
   kilogram: "kg", kg: "kg", pinch: "pinch", pinches: "pinch", dash: "dash", dashes: "dash", clove: "clove", cloves: "clove",
   can: "can", cans: "can", package: "package", packages: "package", packet: "packet", packets: "packet",
   envelope: "envelope", envelopes: "envelope", container: "container", containers: "container", jar: "jar", jars: "jar",
@@ -121,7 +121,7 @@ const PLANT_SAFE = /\b(peanut|almond|apple|cocoa|cashew|sunflower) butter\b|\b(c
 const ALLERGENS: [string, RegExp][] = [
   ["dairy", /\b(milk|buttermilk|butter|cream|cheese|yogurt|yoghurt|ghee|half[- ]and[- ]half|whey|ice cream|whipped topping|custard|caramel|parmesan|mozzarella|cheddar|feta|ricotta|mascarpone|gorgonzola|gruy[eè]re|provolone|brie|gouda|romano|colby|monterey jack|pepper[- ]?jack|queso|cotija|velveeta|irish cream|gelato|pudding)\b/],
   ["egg", /\b(eggs?|egg whites?|egg yolks?|mayonnaise|meringue|eggnog)\b/],
-  ["gluten", /\b(all-purpose flour|flour|wheat|bread|pasta|spaghetti|macaroni|noodles?|couscous|orzo|panko|linguine|fettuccine|penne|gnocchi|barley|rye|crackers?|cookies?|cake mix|pie crusts?|pie shells?|pastry|phyllo|biscuits?|tortillas?|beer|soy sauce|breadcrumbs|croutons|ladyfingers?|pound cake)\b/],
+  ["gluten", /\b(all-purpose flour|flour|wheat|bread|pasta|spaghetti|macaroni|noodles?|couscous|pizza dough|sourdough|orzo|panko|linguine|fettuccine|penne|gnocchi|barley|rye|crackers?|cookies?|cake mix|pie crusts?|pie shells?|pastry|phyllo|biscuits?|tortillas?|beer|soy sauce|breadcrumbs|croutons|ladyfingers?|pound cake)\b/],
   ["tree nuts", /\b(almonds?|walnuts?|pecans?|cashews?|pistachios?|hazelnuts?|macadamia|pine nuts?|amaretto|praline|marzipan)\b/],
   ["peanuts", /\bpeanuts?\b/],
   ["soy", /\b(soy|tofu|edamame|miso|tempeh)\b/],

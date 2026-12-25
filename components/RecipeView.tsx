@@ -63,6 +63,7 @@ export function RecipeView({ recipe }: { recipe: Recipe }) {
         <div>
           <p className="crumbs"><a href={`/recipes?category=${encodeURIComponent(recipe.category)}`}>{recipe.category}</a></p>
           <h1>{recipe.title}</h1>
+          {recipe.description && <p className="lede">{recipe.description}</p>}
           <p><Rating r={recipe} /> <a href="#reviews" className="link">{recipe.review_count ? "Read the notes" : "Add yours"}</a></p>
           <dl className="facts">
             {facts.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}

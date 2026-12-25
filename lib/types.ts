@@ -33,6 +33,7 @@ export type Recipe = RecipeCard & {
   prep_minutes: number | null;
   cook_minutes: number | null;
   extra_minutes: number | null;
+  description: string | null;
   yield_text: string | null;
   ingredients: Ingredient[];
   steps: string[];

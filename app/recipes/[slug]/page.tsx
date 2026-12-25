@@ -12,6 +12,7 @@ export const generateStaticParams = () => [];
 type Props = { params: Promise<{ slug: string }> };
 
 function summary(r: Recipe) {
+  if (r.description) return r.description;
   const main = r.ingredient_keys.filter((k) => !["salt", "water", "black pepper"].includes(k)).slice(0, 4).join(", ");
   return `${r.title}: ${main}. Serves ${r.servings}${r.total_minutes ? `, ready in ${r.total_minutes} minutes` : ""}.`;
 }
