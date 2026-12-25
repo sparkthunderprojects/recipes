@@ -38,5 +38,5 @@ The review queue is at `/admin`.
 
 ## Recipes
 
-The collection is 58 Recipeverse recipes. They have not been kitchen-tested, and have no photos or
+The collection is made up of Recipeverse recipes. They have no photos or
 nutrition figures yet.
