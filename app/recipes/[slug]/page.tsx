@@ -4,7 +4,8 @@ import { Grid } from "@/components/RecipeCard";
 import { RecipeView } from "@/components/RecipeView";
 import { Reviews } from "@/components/Reviews";
 import { SITE } from "@/lib/config";
-import { getRecipe, searchRecipes } from "@/lib/data";
+import { getRecipe } from "@/lib/data";
+import { similarRecipes } from "@/lib/similar";
 import { swapsFor } from "@/lib/swaps";
 import type { Recipe } from "@/lib/types";
 
@@ -50,8 +51,7 @@ function jsonLd(r: Recipe) {
 export default async function RecipePage({ params }: Props) {
   const r = await getRecipe((await params).slug);
   if (!r) notFound();
-  const similar = (await searchRecipes({ q: r.subcategory ?? undefined, category: r.category, limit: 5 })).recipes
-    .filter((x) => x.id !== r.id).slice(0, 4);
+  const similar = await similarRecipes(r);
   const swaps = await swapsFor(r.ingredients);
   return (
     <article>
@@ -79,7 +79,7 @@ export default async function RecipePage({ params }: Props) {
         </p>
       </section>
       <Reviews recipeId={r.id} />
-      {similar.length > 0 && <section><h2>Cook next</h2><Grid recipes={similar} /></section>}
+      {similar.length > 0 && <section><h2>Similar recipes</h2><Grid recipes={similar} /></section>}
       {r.source_url && <p className="hint source">Recipe from <a className="link" href={r.source_url} rel="nofollow noopener" target="_blank">{r.source_name}</a>.</p>}
       {r.author_name && <p className="hint source">Shared by {r.author_name}.</p>}
     </article>

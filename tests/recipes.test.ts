@@ -5,6 +5,7 @@ import { formatNumber, showIngredient, showStep, stepParts } from "../lib/amount
 import { shoppingList } from "../lib/shopping.ts";
 import { mergeKitchens, EMPTY } from "../lib/kitchen.ts";
 import { understand } from "../lib/smartSearch.ts";
+import { mostSimilar } from "../lib/similarity.ts";
 
 test("splits joined ingredient text without breaking prep notes", () => {
   assert.deepEqual(
@@ -70,4 +71,13 @@ test("reads a search phrase into filters", () => {
   const d = understand("chicken curry without onions");
   assert.deepEqual([d.q, d.without], ["chicken curry", ["onion"]]);
   assert.equal(understand("no fish").category, undefined);
+});
+
+test("similar recipes go by rare shared ingredients and keep puddings apart", () => {
+  const r = (id: number, category: string, ingredient_keys: string[]) => ({ id, category, subcategory: null, ingredient_keys });
+  const all = [
+    r(1, "Seafood", ["salmon", "miso", "salt"]), r(2, "Seafood", ["salmon", "lemon"]),
+    r(3, "Soups and stews", ["salt", "onion"]), r(4, "Desserts", ["miso", "salmon"]),
+  ];
+  assert.deepEqual(mostSimilar(all[0], all, 4), [2]);
 });
