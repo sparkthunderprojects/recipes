@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Grid } from "@/components/RecipeCard";
 import { RecipeView } from "@/components/RecipeView";
 import { Reviews } from "@/components/Reviews";
-import { SHOW_IMPORTED_PHOTOS, SITE } from "@/lib/config";
+import { SITE } from "@/lib/config";
 import { getRecipe, searchRecipes } from "@/lib/data";
 import type { Recipe } from "@/lib/types";
 
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: r.title,
     description: summary(r),
     alternates: { canonical: `/recipes/${r.slug}` },
-    openGraph: { title: r.title, description: summary(r), images: SHOW_IMPORTED_PHOTOS && r.image_url ? [r.image_url] : [] },
+    openGraph: { title: r.title, description: summary(r), images: r.image_url ? [r.image_url] : [] },
   };
 }
 
@@ -33,7 +33,7 @@ function jsonLd(r: Recipe) {
   return {
     "@context": "https://schema.org", "@type": "Recipe",
     name: r.title, description: summary(r), url: `${SITE.url}/recipes/${r.slug}`,
-    image: SHOW_IMPORTED_PHOTOS && r.image_url ? [r.image_url] : undefined,
+    image: r.image_url ? [r.image_url] : undefined,
     author: { "@type": r.author_name ? "Person" : "Organization", name: r.author_name ?? r.source_name ?? SITE.name },
     recipeCategory: r.category, recipeYield: r.yield_text ?? `${r.servings} servings`,
     prepTime: iso(r.prep_minutes), cookTime: iso(r.cook_minutes), totalTime: iso(r.total_minutes),

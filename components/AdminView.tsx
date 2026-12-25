@@ -35,7 +35,7 @@ export function AdminView() {
       {error && <p className="error">{error}</p>}
       {items.map((r) => (
         <details key={r.id} className="review">
-          <summary><b>{r.title}</b> {r.author_name ? `by ${r.author_name}` : "(imported)"}</summary>
+          <summary><b>{r.title}</b> {r.author_name ? `by ${r.author_name}` : ""}</summary>
           {r.review_note && <p className="tweak">{r.review_note}</p>}
           <h3>Ingredients</h3><ul>{r.ingredients.map((i, n) => <li key={n}>{i.raw}</li>)}</ul>
           <h3>Method</h3><ol>{r.steps.map((s, n) => <li key={n}>{s}</li>)}</ol>

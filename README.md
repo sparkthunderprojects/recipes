@@ -32,15 +32,7 @@ Create your account on the site, then run this in the Supabase SQL editor:
 
 The review queue is at `/admin`.
 
-## Before you open it to search engines
+## Recipes
 
-The imported recipes, method text and photos come from Allrecipes. Crediting and linking them, which the site
-does, is not the same as having permission to republish. Get permission or replace them with your own first.
-`NEXT_PUBLIC_IMPORTED_PHOTOS=off` swaps the photos for drawn covers.
-
-## Data
-
-`scripts/transform.ts` turns the two CSV files into records, `scripts/audit.ts` finds recipes with missing
-ingredients, and `scripts/load.ts` loads them. The CSV files are deliberately not in this repository.
-
-Loaded: 1,018 recipes, of which 949 are published and 69 are held for review.
+The collection is 30 original Recipeverse recipes. They have not been kitchen-tested, and have no photos or
+nutrition figures yet.

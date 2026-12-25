@@ -20,7 +20,7 @@ export default async function Home() {
     pantryOptions(),
     searchRecipes({ q: term, limit: 8 }),
     searchRecipes({ maxMinutes: 30, limit: 8 }),
-    searchRecipes({ category: "Meat and poultry", limit: 4 }),
+    searchRecipes({ category: "Main dishes", limit: 4 }),
   ]);
   return (
     <>
@@ -29,11 +29,13 @@ export default async function Home() {
         <p className="lede">Tell us what you have. We’ll show what you can cook, and exactly what you’d need to buy for the rest.</p>
         <PantryMatcher options={options} limit={4} compact />
       </section>
-      <section>
-        <h2>{heading}</h2>
-        <Grid recipes={season.recipes} eager={4} />
-        <p><Link className="link" href={`/recipes?q=${term}`}>All {season.total} {term} recipes</Link></p>
-      </section>
+      {season.total > 0 && (
+        <section>
+          <h2>{heading}</h2>
+          <Grid recipes={season.recipes} eager={4} />
+          <p><Link className="link" href={`/recipes?q=${term}`}>All {season.total} {term} recipes</Link></p>
+        </section>
+      )}
       <section>
         <h2>Ready in half an hour</h2>
         <Grid recipes={quick.recipes} />
