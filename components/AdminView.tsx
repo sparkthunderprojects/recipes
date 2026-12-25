@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { db } from "@/lib/supabase";
 import type { Recipe } from "@/lib/types";
 import { useKitchen } from "./KitchenProvider";
+import { PhotoManager } from "./PhotoManager";
 
 type Pending = Recipe & { review_note: string | null };
 
@@ -45,6 +46,7 @@ export function AdminView() {
           </div>
         </details>
       ))}
+      <PhotoManager />
     </>
   );
 }

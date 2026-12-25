@@ -363,3 +363,6 @@ body { overflow-x: clip; }
 .diary li { border-left: 4px solid var(--green); padding-left: .8rem; }
 .diary small { display: block; color: var(--muted); }
 .diary p { margin: .2rem 0 0; }
+.photos { margin-top: 2.5rem; }
+.photos .plain li { align-items: center; }
+.photos .btn:focus-within { outline: 3px solid var(--tomato); outline-offset: 2px; }

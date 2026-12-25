@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Moderation" };
 export default function Page() {
   return (
     <>
-      <h1>Review queue</h1>
+      <h1>Moderation</h1>
       <AdminView />
     </>
   );

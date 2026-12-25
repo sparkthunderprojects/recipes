@@ -21,7 +21,7 @@ export function Header() {
       <div className="wrap header-row">
         <Link href="/" className="brand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt={SITE.name} width={720} height={234} />
+          <img src="/images/site/logo.png" alt={SITE.name} width={720} height={234} />
         </Link>
         <nav id="main-menu" className={open ? "nav open" : "nav"} aria-label="Main">
           {nav.map(([href, label, count]) => (

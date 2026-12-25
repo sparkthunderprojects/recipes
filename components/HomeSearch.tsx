@@ -103,9 +103,9 @@ export function HomeSearch({ ingredients, children }: { ingredients: string[]; c
       <section className="banner">
         {/* The whole photograph is always shown: extra background is added beside it on wide screens and above it on phones. */}
         <picture>
-          <source media="(max-width: 799px), (max-aspect-ratio: 1/1)" srcSet="/banner-tall.webp" />
+          <source media="(max-width: 799px), (max-aspect-ratio: 1/1)" srcSet="/images/site/banner-tall.webp" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/banner-wide.webp" width={2934} height={1333} fetchPriority="high"
+          <img src="/images/site/banner-wide.webp" width={2934} height={1333} fetchPriority="high"
             alt="Apples, eggs, brown sugar, honey, hazelnuts, milk and spices laid out with baking tools" />
         </picture>
         <div className="banner-panel">
