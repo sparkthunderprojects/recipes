@@ -17,7 +17,7 @@ export function Header() {
   useEffect(() => setOpen(false), [path]);
   const total = kitchen.list.length + kitchen.saved.length;
   return (
-    <header className="header" onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}>
+    <header className={path === "/" ? "header over" : "header"} onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}>
       <div className="wrap header-row">
         <Link href="/" className="brand">
           {/* eslint-disable-next-line @next/next/no-img-element */}

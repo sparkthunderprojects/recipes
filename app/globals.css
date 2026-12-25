@@ -165,12 +165,12 @@ select.btn { width: auto; }
 .week li p { display: flex; justify-content: space-between; gap: .6rem; }
 
 body { overflow-x: clip; }
-.banner { position: relative; margin: -1.5rem calc(50% - 50vw) 3.5rem !important; min-height: 640px; display: flex; align-items: center; justify-content: center; padding: 3.5rem 1rem; background: #9aa1aa; }
-.banner > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.banner-panel { position: relative; width: min(760px, 100%); display: flex; flex-direction: column; gap: 1rem; padding: clamp(1rem, 3vw, 1.75rem); border-radius: 24px; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.7); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); box-shadow: 0 20px 60px rgba(20,33,61,.25); }
-.banner-panel h1 { margin: 0; text-align: center; font-size: clamp(2rem, 5vw, 3rem); }
+.banner { position: relative; margin: -1.5rem calc(50% - 50vw) 3.5rem !important; height: max(min(100svh, 66.6vw), 45.5vw, 520px); background: #9aa1aa; }
+.banner img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: right center; }
+.banner-panel { position: absolute; inset: clamp(110px, 16svh, 200px) 1rem auto; width: min(680px, calc(100% - 2rem)); margin-inline: auto; display: flex; flex-direction: column; gap: 1rem; }
+.banner-panel h1 { margin: 0; text-align: center; font-size: clamp(2rem, 4.5vw, 3rem); color: #fff; text-shadow: 0 1px 3px rgba(2,35,76,.85), 0 2px 18px rgba(2,35,76,.6); }
 .banner-form { position: relative; }
-.banner-field { display: flex; border: 2px solid var(--cobalt); border-radius: 999px; overflow: hidden; background: rgba(255,255,255,.85); }
+.banner-field { display: flex; border: 2px solid var(--cobalt); border-radius: 999px; overflow: hidden; background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); box-shadow: 0 8px 30px rgba(2,35,76,.3); }
 .banner-field input:not([type=checkbox]) { flex: 1; min-width: 0; height: 60px; border: 0; border-radius: 0; background: transparent; padding-inline: 1.4rem; font-size: 1.1rem; }
 .banner-field input:focus-visible { outline: 0; }
 .banner-field:focus-within { box-shadow: 0 0 0 4px var(--butter); }
@@ -180,7 +180,7 @@ body { overflow-x: clip; }
 .suggestions button:hover, .suggestions [aria-selected=true] button { background: var(--steel); }
 .suggestions small { color: var(--muted); }
 .examples { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; align-items: center; font-size: .9rem; }
-.examples span { font-weight: 700; }
+.examples span { font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(2,35,76,.9), 0 0 10px rgba(2,35,76,.7); }
 .examples button { min-height: 40px; padding: 0 .9rem; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.75); }
 .understood { display: flex; flex-wrap: wrap; gap: .5rem; }
 .understood span { background: var(--butter); border-radius: 999px; padding: .2rem .8rem; font-weight: 650; font-size: .9rem; }
@@ -195,8 +195,6 @@ body { overflow-x: clip; }
 }
 @media (max-width: 560px) {
   .brand img { height: 52px; }
-  .banner { min-height: 520px; }
-  .banner > img { object-position: 70% center; }
 }
 @media (max-width: 999px) {
   .menu-button { display: inline-flex; align-items: center; }
@@ -221,4 +219,24 @@ body { overflow-x: clip; }
   .header-search { order: -1; }
   .nav { margin-left: auto; }
   .account-link { margin-left: 0; }
+}
+
+/* Home page: the header is see-through and sits on the photograph. */
+.header.over { position: absolute; top: 0; inset-inline: 0; z-index: 20; background: transparent; border: 0; box-shadow: none; }
+.header.over .brand img { filter: drop-shadow(0 0 5px rgba(255,255,255,.95)) drop-shadow(0 0 12px rgba(255,255,255,.8)); }
+.header.over .account-link { text-shadow: 0 0 8px #fff, 0 0 3px #fff; }
+@media (min-width: 1000px) {
+  .header.over .nav a, .header.over .account-link { color: #fff; text-shadow: 0 1px 3px rgba(2,35,76,.95), 0 0 12px rgba(2,35,76,.8); }
+  .header.over .nav a:hover { border-color: #fff; }
+}
+@media (max-width: 799px), (max-aspect-ratio: 1/1) {
+  .banner { height: auto; }
+  .banner img { height: auto; }
+  .banner-panel { top: 96px; }
+}
+/* Wide screens, as Bing does it: the search sits upper left, on the empty part of the photograph, clear of the food. */
+@media (min-width: 1000px) and (min-aspect-ratio: 1001/1000) {
+  .banner-panel { inset-inline: max(2.5rem, calc(50% - 600px)) auto; margin: 0; width: min(600px, 43vw); }
+  .banner-panel h1 { text-align: left; }
+  .banner-panel .examples { justify-content: flex-start; }
 }
