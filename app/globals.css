@@ -240,3 +240,7 @@ body { overflow-x: clip; }
   .banner-panel h1 { text-align: left; }
   .banner-panel .examples { justify-content: flex-start; }
 }
+.swaps dl { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); margin: 0 0 1rem; }
+.swaps dl div { border-left: 4px solid var(--green); padding-left: .8rem; }
+.swaps dt { font-weight: 700; text-transform: capitalize; }
+.swaps dd { margin: 0; }

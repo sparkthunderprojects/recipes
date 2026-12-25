@@ -5,6 +5,7 @@ import { RecipeView } from "@/components/RecipeView";
 import { Reviews } from "@/components/Reviews";
 import { SITE } from "@/lib/config";
 import { getRecipe, searchRecipes } from "@/lib/data";
+import { swapsFor } from "@/lib/swaps";
 import type { Recipe } from "@/lib/types";
 
 export const revalidate = 300;
@@ -51,10 +52,18 @@ export default async function RecipePage({ params }: Props) {
   if (!r) notFound();
   const similar = (await searchRecipes({ q: r.subcategory ?? undefined, category: r.category, limit: 5 })).recipes
     .filter((x) => x.id !== r.id).slice(0, 4);
+  const swaps = await swapsFor(r.ingredients);
   return (
     <article>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(r)).replace(/</g, "\\u003c") }} />
       <RecipeView key={r.slug} recipe={r} />
+      {swaps.length > 0 && (
+        <section className="swaps" aria-labelledby="swaps">
+          <h2 id="swaps">Missing something?</h2>
+          <dl>{swaps.map((s) => <div key={s.name}><dt>{s.name}</dt>{s.swaps.map((t) => <dd key={t}>{t}</dd>)}</div>)}</dl>
+          <p className="hint">A swap can change the allergens, the diet labels and the figures on this page, so check your packets.</p>
+        </section>
+      )}
       <section className="nutrition" aria-labelledby="nut">
         <h2 id="nut">Nutrition per serving</h2>
         {r.nutrition.length ? (

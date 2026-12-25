@@ -4,12 +4,13 @@ import { PantryMatcher } from "@/components/PantryMatcher";
 import { Grid } from "@/components/RecipeCard";
 import { CATEGORIES } from "@/lib/config";
 import { pantryOptions, searchRecipes } from "@/lib/data";
+import { inSeason } from "@/lib/season";
 
 export const revalidate = 600;
 export const metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
-  const [options, latest] = await Promise.all([pantryOptions(), searchRecipes({ sort: "new", limit: 12 })]);
+  const [options, latest, season] = await Promise.all([pantryOptions(), searchRecipes({ sort: "new", limit: 12 }), inSeason(8)]);
   return (
     <HomeSearch ingredients={options}>
       <section>
@@ -17,6 +18,13 @@ export default async function Home() {
         <Grid recipes={latest.recipes} />
         <p><Link className="link" href="/recipes">All {latest.total} recipes</Link></p>
       </section>
+      {season.recipes.length > 0 && (
+        <section>
+          <h2>In season now</h2>
+          <p className="lede">Making the most of {new Intl.ListFormat("en-GB").format(season.produce)}.</p>
+          <Grid recipes={season.recipes} />
+        </section>
+      )}
       <section className="hero">
         <h2>What’s in your kitchen?</h2>
         <p className="lede">Tell us what you have. We’ll show what you can cook, and exactly what you’d need to buy for the rest.</p>
